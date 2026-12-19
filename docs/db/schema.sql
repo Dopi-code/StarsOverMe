@@ -1,16 +1,8 @@
 -- =====================================================================
 -- StarsOverMe(밤하늘 프로젝트) 물리 ERD 기반 MySQL 생성 스크립트
 -- 대상: MySQL 8.0+ (MariaDB 10.6+ 호환) / InnoDB / utf8mb4
---
--- [임의로 바꾸지 않고 제안만 하는 것]
---  b) subscription.billing_key_id: 메모상 '구독 플랜 하나 = 빌링키 1:1' 이면 UNIQUE 추가 권장.
---     빌링키 재사용(재구독 시 같은 카드)을 허용하려면 지금처럼 일반 FK 유지.
---  d) user.nickname UNIQUE 여부, personal_map.user_id UNIQUE(회원당 지도 1개) 여부,
---     post_report(post_id, reporter_id) UNIQUE(중복 신고 방지) 여부는 기획 결정 후 추가.
---  e) `user` 는 MySQL 예약어는 아니지만 JPA/H2/PostgreSQL 에선 충돌할 수 있음 -> 엔티티에서 @Table(name = "`user`") 권장.
--- ======================= 처음 사용 시 CREATE 문, USE 문 주석 해제 ==================
 
--- CREATE DATABASE IF NOT EXISTS stars_over_me DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS stars_over_me DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE stars_over_me;
 
 SET NAMES utf8mb4;
