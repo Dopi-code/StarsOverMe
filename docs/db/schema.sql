@@ -25,6 +25,7 @@ CREATE TABLE `user` (
                         `email`	VARCHAR(100)	NOT NULL	COMMENT '이메일',
                         `password`	VARCHAR(255)	NOT NULL	COMMENT '비밀번호(암호화)',
                         `nickname`	VARCHAR(30)	NOT NULL	COMMENT '닉네임',
+                        `customer_key`	VARCHAR(100)	NULL	COMMENT '토스 고객 식별 키(UUID, 첫 구독 시 생성)',
                         `role`	VARCHAR(20)	NOT NULL	DEFAULT 'FREE'	COMMENT '역할(FREE 무료회원/PREMIUM 유료회원/ADMIN 관리자)',
                         `status`	VARCHAR(20)	NOT NULL	DEFAULT 'ACTIVE'	COMMENT '상태(ACTIVE 정상/WITHDRAWN 탈퇴/SUSPENDED 관리자 정지)',
                         `suspend_reason`	VARCHAR(300)	NULL	COMMENT '정지 사유',
@@ -34,7 +35,8 @@ CREATE TABLE `user` (
                         `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '가입일',
                         `withdrawn_at`	DATETIME	NULL	COMMENT '탈퇴일',
                         CONSTRAINT `PK_USER` PRIMARY KEY (`user_id`),
-                        CONSTRAINT `UK_USER_EMAIL` UNIQUE (`email`)
+                        CONSTRAINT `UK_USER_EMAIL` UNIQUE (`email`),
+                        CONSTRAINT `UK_USER_CUSTOMER_KEY` UNIQUE (`customer_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='회원';
 
 CREATE TABLE `refresh_token` (
@@ -314,14 +316,22 @@ CREATE TABLE `subscription` (
 
 CREATE TABLE `payment` (
                            `payment_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '결제 번호',
-                           `subscription_id`	BIGINT	NOT NULL	COMMENT '구독 ID',
+                           `subscription_id`	BIGINT	NULL	COMMENT '구독 ID(첫 결제 실패 시 NULL)',
                            `user_id`	BIGINT	NOT NULL	COMMENT '회원 ID',
+                           `order_id`	VARCHAR(64)	NOT NULL	COMMENT '주문번호(토스 결제 요청용)',
+                           `payment_key`	VARCHAR(200)	NULL	COMMENT '토스 결제 키(승인 시 발급)',
                            `description`	VARCHAR(200)	NOT NULL	COMMENT '결제 내용',
                            `amount`	INT	NOT NULL	COMMENT '결제 금액',
                            `method`	VARCHAR(30)	NOT NULL	COMMENT '결제 방식',
+                           `status`	VARCHAR(20)	NOT NULL	DEFAULT 'READY'	COMMENT '결제 상태(READY/DONE/FAILED)',
+                           `fail_code`	VARCHAR(100)	NULL	COMMENT '결제 실패 코드',
+                           `fail_message`	VARCHAR(500)	NULL	COMMENT '결제 실패 사유',
                            `is_auto_renewal`	TINYINT(1)	NOT NULL	DEFAULT 0	COMMENT '자동 갱신 결제 여부',
-                           `paid_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '결제일',
-                           CONSTRAINT `PK_PAYMENT` PRIMARY KEY (`payment_id`)
+                           `requested_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '결제 요청 일시',
+                           `paid_at`	DATETIME	NULL	COMMENT '결제 승인 일시(승인 전·실패 시 NULL)',
+                           CONSTRAINT `PK_PAYMENT` PRIMARY KEY (`payment_id`),
+                           CONSTRAINT `UK_PAYMENT_ORDER_ID` UNIQUE (`order_id`),
+                           CONSTRAINT `UK_PAYMENT_PAYMENT_KEY` UNIQUE (`payment_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='결제내역';
 
 CREATE TABLE `subscription_log` (
