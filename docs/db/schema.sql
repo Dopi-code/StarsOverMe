@@ -1,6 +1,7 @@
 -- =====================================================================
 -- StarsOverMe(밤하늘 프로젝트) 물리 ERD 기반 MySQL 생성 스크립트
 -- 대상: MySQL 8.0+ (MariaDB 10.6+ 호환) / InnoDB / utf8mb4
+-- 작성자 : 박도영, 작성일 : 2026-12-19
 
 CREATE DATABASE IF NOT EXISTS stars_over_me DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE stars_over_me;
