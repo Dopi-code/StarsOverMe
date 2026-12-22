@@ -13,7 +13,7 @@ DROP TABLE IF EXISTS `subscription_log`, `payment`, `subscription`, `billing_key
     `shooting_setting`, `post_hashtag`, `hashtag`, `post_like`, `post_report`, `post_photo`, `comment`, `post`,
     `chat_message`, `chat_room_member`, `chat_room`, `notification`, `follow`, `personal_map`,
     `refresh_token`, `favorite_spot`, `observation_spot`, `observation_index`, `light_pollution`,
-    `weather_info`, `region`, `astro_event`, `user`;
+    `weather_info`, `region`, `astro_event`, `mail_message`, `user`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -72,12 +72,26 @@ CREATE TABLE `notification` (
                                 `receiver_id`	BIGINT	NOT NULL	COMMENT '회원 ID(수신자)',
                                 `sender_id`	BIGINT	NULL	COMMENT '회원 ID(보낸 사람, 시스템 알림은 NULL)',
                                 `type`	VARCHAR(30)	NOT NULL	COMMENT '알림 타입(COMMENT/LIKE/FOLLOW/SUBSCRIPTION/SPOT/ASTRO/REPORT)',
-                                `message`	VARCHAR(300)	NOT NULL	COMMENT '알림 메시지',
+                                `target_id`	BIGINT	NULL	COMMENT '대상 ID(type에 따라 게시글/결제/관측지 ID, 없으면 NULL)',
                                 `is_read`	TINYINT(1)	NOT NULL	DEFAULT 0	COMMENT '알림 확인 여부',
                                 `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '알림 생성일',
                                 CONSTRAINT `PK_NOTIFICATION` PRIMARY KEY (`notification_id`),
                                 INDEX `IDX_NOTIFICATION_RECEIVER` (`receiver_id`, `is_read`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='알림';
+
+-- ---------------------------------------------------------------------
+-- 메일
+-- ---------------------------------------------------------------------
+CREATE TABLE `mail_message` (
+                                `mail_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '메일 번호',
+                                `receiver_id`	BIGINT	NOT NULL	COMMENT '회원 ID(수신자)',
+                                `subject`	VARCHAR(255)	NOT NULL	COMMENT '메일 제목',
+                                `content`	TEXT	NOT NULL	COMMENT '메일 본문',
+                                `status`	VARCHAR(20)	NOT NULL	DEFAULT 'PENDING'	COMMENT '발송 상태(PENDING 대기/SENDING 발송중/SENT 완료/FAILED 실패)',
+                                `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '생성일',
+                                CONSTRAINT `PK_MAIL_MESSAGE` PRIMARY KEY (`mail_id`),
+                                INDEX `IDX_MAIL_MESSAGE_STATUS` (`status`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='메일 발송 기록';
 
 -- ---------------------------------------------------------------------
 -- 채팅
@@ -355,6 +369,9 @@ ALTER TABLE `follow` ADD CONSTRAINT `FK_user_TO_follow_follower` FOREIGN KEY (`f
 ALTER TABLE `personal_map` ADD CONSTRAINT `FK_user_TO_personal_map` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`);
 ALTER TABLE `notification` ADD CONSTRAINT `FK_user_TO_notification_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `user` (`user_id`);
 ALTER TABLE `notification` ADD CONSTRAINT `FK_user_TO_notification_sender` FOREIGN KEY (`sender_id`) REFERENCES `user` (`user_id`) ON DELETE SET NULL;
+
+-- 메일
+ALTER TABLE `mail_message` ADD CONSTRAINT `FK_user_TO_mail_message` FOREIGN KEY (`receiver_id`) REFERENCES `user` (`user_id`);
 
 -- 채팅
 ALTER TABLE `chat_room_member` ADD CONSTRAINT `FK_chat_room_TO_chat_room_member` FOREIGN KEY (`chat_room_id`) REFERENCES `chat_room` (`chat_room_id`) ON DELETE CASCADE;
