@@ -51,8 +51,8 @@ CREATE TABLE `refresh_token` (
 
 CREATE TABLE `follow` (
                           `follow_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '팔로우 ID',
-                          `following_id`	BIGINT	NOT NULL	COMMENT '회원 ID(대상)',
-                          `follower_id`	BIGINT	NOT NULL	COMMENT '회원 ID(요청자)',
+                          `following_id`	BIGINT	NOT NULL	COMMENT '회원 ID(요청자)',
+                          `follower_id`	BIGINT	NOT NULL	COMMENT '회원 ID(대상)',
                           `followed_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '팔로잉 날짜',
                           CONSTRAINT `PK_FOLLOW` PRIMARY KEY (`follow_id`),
                           CONSTRAINT `UK_FOLLOW_PAIR` UNIQUE (`follower_id`, `following_id`)
