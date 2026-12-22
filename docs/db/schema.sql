@@ -55,7 +55,7 @@ CREATE TABLE `follow` (
                           `to_user_id`	BIGINT	NOT NULL	COMMENT '회원 ID(요청자)',
                           `followed_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '팔로잉 날짜',
                           CONSTRAINT `PK_FOLLOW` PRIMARY KEY (`follow_id`),
-                          CONSTRAINT `UK_FOLLOW_PAIR` UNIQUE (`follower_id`, `following_id`)
+                          CONSTRAINT `UK_FOLLOW_PAIR` UNIQUE (`to_user_id`, `from_user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='팔로우중간테이블';
 
 CREATE TABLE `personal_map` (
@@ -350,8 +350,8 @@ CREATE TABLE `subscription_log` (
 -- =====================================================================
 -- 회원 관련
 ALTER TABLE `refresh_token` ADD CONSTRAINT `FK_user_TO_refresh_token` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`);
-ALTER TABLE `follow` ADD CONSTRAINT `FK_user_TO_follow_following` FOREIGN KEY (`following_id`) REFERENCES `user` (`user_id`);
-ALTER TABLE `follow` ADD CONSTRAINT `FK_user_TO_follow_follower` FOREIGN KEY (`follower_id`) REFERENCES `user` (`user_id`);
+ALTER TABLE `follow` ADD CONSTRAINT `FK_user_TO_follow_following` FOREIGN KEY (`from_user_id`) REFERENCES `user` (`user_id`);
+ALTER TABLE `follow` ADD CONSTRAINT `FK_user_TO_follow_follower` FOREIGN KEY (`to_user_id`) REFERENCES `user` (`user_id`);
 ALTER TABLE `personal_map` ADD CONSTRAINT `FK_user_TO_personal_map` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`);
 ALTER TABLE `notification` ADD CONSTRAINT `FK_user_TO_notification_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `user` (`user_id`);
 ALTER TABLE `notification` ADD CONSTRAINT `FK_user_TO_notification_sender` FOREIGN KEY (`sender_id`) REFERENCES `user` (`user_id`) ON DELETE SET NULL;
