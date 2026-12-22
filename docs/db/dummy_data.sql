@@ -81,8 +81,8 @@ INSERT INTO `refresh_token` (`token_id`, `user_id`, `token_value`, `expires_at`,
                                                                                                   (9,  2, 'dummy-refresh-token-0009', '2027-01-01 22:30:00', '2026-12-18 22:30:00'),
                                                                                                   (10, 3, 'dummy-refresh-token-0010', '2026-12-20 07:00:00', '2026-12-06 07:00:00');
 
--- following_id: 팔로우 대상 / follower_id: 팔로우 요청자 (자기 자신 팔로우 없음)
-INSERT INTO `follow` (`follow_id`, `following_id`, `follower_id`, `followed_at`) VALUES
+-- to_user_id: 팔로우 대상 / from_user_id: 팔로우 요청자 (자기 자신 팔로우 없음)
+INSERT INTO `follow` (`follow_id`, `to_user_id`, `from_user_id`, `followed_at`) VALUES
                                                                                      (1,  2, 3, '2026-11-20 21:00:00'),
                                                                                      (2,  2, 4, '2026-11-21 22:00:00'),
                                                                                      (3,  2, 5, '2026-11-22 20:30:00'),
