@@ -280,6 +280,7 @@ CREATE TABLE `post_report` (
                                `reported_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '신고 날짜',
                                `processed_at`	DATETIME	NULL	COMMENT '처리 완료 날짜',
                                `message`	VARCHAR(300)	NULL	COMMENT '신고 안내 메시지',
+                               `result`	VARCHAR(20)	NULL	COMMENT '처리 결과(DELETE 게시글 삭제/KEEP 게시글 유지)',
                                CONSTRAINT `PK_POST_REPORT` PRIMARY KEY (`report_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='신고';
 
