@@ -90,6 +90,8 @@ CREATE TABLE `mail_message` (
                                 `content`	TEXT	NOT NULL	COMMENT '메일 본문',
                                 `status`	VARCHAR(20)	NOT NULL	DEFAULT 'PENDING'	COMMENT '발송 상태(PENDING 대기/SENDING 발송중/SENT 완료/FAILED 실패)',
                                 `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '생성일',
+                                `try_count`	INT	NOT NULL	DEFAULT 0	COMMENT '재전송 횟수',
+                                `last_try_at`	DATETIME	NULL	COMMENT '마지막 발송 시도 일시(NULL이면 재전송 대상에서 제외)',
                                 CONSTRAINT `PK_MAIL_MESSAGE` PRIMARY KEY (`mail_id`),
                                 INDEX `IDX_MAIL_MESSAGE_STATUS` (`status`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='메일 발송 기록';
