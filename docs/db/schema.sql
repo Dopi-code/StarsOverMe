@@ -34,6 +34,7 @@ CREATE TABLE `user` (
                         `is_spot_alarm`	TINYINT(1)	NOT NULL	DEFAULT 1	COMMENT '관심 관측지 알림 수신',
                         `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '가입일',
                         `withdrawn_at`	DATETIME	NULL	COMMENT '탈퇴일',
+                        `profile_image_url` VARCHAR(500) NULL COMMENT '프로필 사진 URL',
                         CONSTRAINT `PK_USER` PRIMARY KEY (`user_id`),
                         CONSTRAINT `UK_USER_EMAIL` UNIQUE (`email`),
                         CONSTRAINT `UK_USER_CUSTOMER_KEY` UNIQUE (`customer_key`)
