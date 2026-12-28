@@ -206,6 +206,7 @@ CREATE TABLE `astro_event` (
                                `event_name`	VARCHAR(100)	NOT NULL	COMMENT '천문현상명',
                                `occurred_at`	DATETIME	NOT NULL	COMMENT '발생 일시',
                                `description`	VARCHAR(500)	NULL	COMMENT '설명',
+                               `is_monthly`	TINYINT(1)	NOT NULL	DEFAULT 0	COMMENT '월 요약 여부(1이면 발생 일시는 그 달 1일 0시)',
                                `collected_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '수집 일시',
                                CONSTRAINT `PK_ASTRO_EVENT` PRIMARY KEY (`event_id`),
                                INDEX `IDX_ASTRO_EVENT_OCCURRED` (`occurred_at`)
