@@ -13,7 +13,7 @@ DROP TABLE IF EXISTS `subscription_log`, `payment`, `subscription`, `billing_key
     `shooting_setting`, `post_hashtag`, `hashtag`, `post_like`, `post_report`, `post_photo`, `comment`, `post`,
     `chat_message`, `chat_room_member`, `chat_room`, `notification`, `follow`, `personal_map`,
     `refresh_token`, `favorite_spot`, `observation_spot`, `observation_index`, `light_pollution`,
-    `weather_info`, `region`, `astro_event`, `mail_message`, `user`;
+    `weather_info`, `region`, `astro_event`, `mail_message`, `email_verification`, `user`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -50,6 +50,18 @@ CREATE TABLE `refresh_token` (
                                  INDEX `IDX_REFRESH_TOKEN_EXPIRES` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='리프레시토큰';
 
+CREATE TABLE `email_verification` (
+    `verification_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '이메일 인증 ID',
+    `email`	VARCHAR(100)	NOT NULL	COMMENT '인증할 이메일(가입 전이라 회원 ID 없음)',
+    `code`	VARCHAR(6)	NOT NULL	COMMENT '인증번호 6자리',
+    `expires_at`	DATETIME	NOT NULL	COMMENT '만료 일시',
+    `sent_at`	DATETIME	NOT NULL	COMMENT '발송 일시',
+    `fail_count`	INT	NOT NULL	DEFAULT 0	COMMENT '인증번호 틀린 횟수',
+    `is_verified`	TINYINT(1)	NOT NULL	DEFAULT 0	COMMENT '인증 완료 여부',
+    CONSTRAINT `PK_EMAIL_VERIFICATION` PRIMARY KEY (`verification_id`),
+    CONSTRAINT `UK_EMAIL_VERIFICATION_EMAIL` UNIQUE (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='이메일 인증';
+
 CREATE TABLE `follow` (
                           `follow_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '팔로우 ID',
                           `from_user_id`	BIGINT	NOT NULL	COMMENT '회원 ID(대상)',
@@ -72,7 +84,7 @@ CREATE TABLE `notification` (
                                 `notification_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '알림 번호',
                                 `receiver_id`	BIGINT	NOT NULL	COMMENT '회원 ID(수신자)',
                                 `sender_id`	BIGINT	NULL	COMMENT '회원 ID(보낸 사람, 시스템 알림은 NULL)',
-                                `type`	VARCHAR(30)	NOT NULL	COMMENT '알림 타입(COMMENT/LIKE/FOLLOW/SUBSCRIPTION/SPOT/ASTRO/REPORT)',
+                                `type`	VARCHAR(30)	NOT NULL	COMMENT '알림 타입(COMMENT/LIKE/FOLLOW/SUBSCRIPTION/SUBSCRIPTION_START/SUBSCRIPTION_CANCELED/SUBSCRIPTION_RENEW_SOON/SUBSCRIPTION_EXPIRE_SOON/SUBSCRIPTION_EXPIRED/SPOT/ASTRO/REPORT)',
                                 `target_id`	BIGINT	NULL	COMMENT '대상 ID(type에 따라 게시글/결제/관측지 ID, 없으면 NULL)',
                                 `is_read`	TINYINT(1)	NOT NULL	DEFAULT 0	COMMENT '알림 확인 여부',
                                 `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '알림 생성일',
@@ -85,7 +97,8 @@ CREATE TABLE `notification` (
 -- ---------------------------------------------------------------------
 CREATE TABLE `mail_message` (
                                 `mail_id`	BIGINT	NOT NULL	AUTO_INCREMENT	COMMENT '메일 번호',
-                                `receiver_id`	BIGINT	NOT NULL	COMMENT '회원 ID(수신자)',
+                                `receiver_id`	BIGINT	NULL	COMMENT '회원 ID(수신자, 가입 전 인증 메일은 NULL)',
+                                `mail_address`	VARCHAR(100)	NULL	COMMENT '받는 이메일 주소(가입 전 인증 메일만, 회원 메일은 NULL)',
                                 `subject`	VARCHAR(255)	NOT NULL	COMMENT '메일 제목',
                                 `content`	TEXT	NOT NULL	COMMENT '메일 본문',
                                 `status`	VARCHAR(20)	NOT NULL	DEFAULT 'PENDING'	COMMENT '발송 상태(PENDING 대기/SENDING 발송중/SENT 완료/FAILED 실패)',
@@ -359,7 +372,7 @@ CREATE TABLE `subscription_log` (
                                     `user_id`	BIGINT	NOT NULL	COMMENT '회원 ID',
                                     `subscription_id`	BIGINT	NOT NULL	COMMENT '구독 ID',
                                     `payment_id`	BIGINT	NULL	COMMENT '결제 번호(결제 이력일 때만)',
-                                    `log_type`	VARCHAR(20)	NOT NULL	COMMENT '이력 유형(PAY/RENEW/CANCEL/EXPIRE)',
+                                    `log_type`	VARCHAR(20)	NOT NULL	COMMENT '이력 유형(PAY/RENEW/CANCEL/RESUME/EXPIRE)',
                                     `detail`	VARCHAR(500)	NULL	COMMENT '이력 상세 내용',
                                     `created_at`	DATETIME	NOT NULL	DEFAULT CURRENT_TIMESTAMP	COMMENT '생성일',
                                     CONSTRAINT `PK_SUBSCRIPTION_LOG` PRIMARY KEY (`log_id`)
