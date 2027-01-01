@@ -58,7 +58,7 @@ server:
   port: ${PORT}
 jwt:
   secret: ${JWT_SECRET}
-  expiration: 3600000
+  expiration: 900000
   refreshExpiration: 1209600000
 
 
